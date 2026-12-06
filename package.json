@@ -6,6 +6,7 @@
   "description": "vLLM 推理引擎学习站：从基础数学到 vLLM / vllm-ascend 推理优化",
   "scripts": {
     "dev": "vitepress dev docs",
+    "check": "python scripts/ci_check.py",
     "clean": "node scripts/clean.mjs",
     "build": "node scripts/clean.mjs && vitepress build docs",
     "preview": "vitepress preview docs"

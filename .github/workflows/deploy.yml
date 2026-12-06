@@ -30,6 +30,14 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Content integrity check
+        run: python scripts/ci_check.py
+
       - name: Build site
         run: npm run build
 
