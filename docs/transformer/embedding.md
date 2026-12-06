@@ -88,7 +88,11 @@ print(x[0])         # embed 的第 2 行
 
 **定义 1.4** 权重共享指 `lm_head.weight` 与 `embed_tokens.weight` 是同一块参数。
 
-好处是省下 `V × D` 个参数。LLaMA 系列使用共享，部分模型不共享。
+好处是省下 `V × D` 个参数。是否共享由配置决定，例如 `tie_word_embeddings`。GPT-2 等模型共享；LLaMA 默认 `tie_word_embeddings=False`，`lm_head` 与 `embed_tokens` 是两份独立参数。读代码时先看配置，不要凭模型名假设。
+
+**例 1.6** 看到 `_tied_weights_keys` 是否就表示已经共享？
+
+解：不是。它只列出「如果开启共享，哪些键会被绑定」。是否真正共享仍取决于 `tie_word_embeddings`。
 
 **例 1.5** 共享能省多少参数？
 
@@ -124,7 +128,7 @@ print(emb(ids).shape)     # (2, 3, 4096)
 
 ## 练习
 
-<Quiz question="Embedding 的参数量如何计算？V=32000、D=4096 时约为多少？" :keywords="['1.31']">
+<Quiz question="Embedding 的参数量如何计算？V=32000、D=4096 时约为多少？" :any-keywords="['1.31', '131072000', '1.31e8', '1.31亿']">
 
 `V × D = 32000 × 4096 ≈ 1.31 × 10^8`，约 1.31 亿。
 

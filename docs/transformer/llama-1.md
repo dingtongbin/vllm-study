@@ -66,11 +66,15 @@ class LlamaRMSNorm(nn.Module):
 
 ```python
 base = config.rope_parameters["rope_theta"]
-dim = config.head_dim or config.hidden_size // config.num_attention_heads
+dim = getattr(config, "head_dim", config.hidden_size // config.num_attention_heads)
 inv_freq = 1.0 / (base ** (torch.arange(0, dim, 2).float() / dim))
 ```
 
-`arange(0, dim, 2)` 生成长度为 `dim/2` 的序列，每一步是 `1/base^(2i/dim)`。低维频率高，高维频率低。
+`dim` 优先取 `config.head_dim`；没有这个字段时，用 `hidden_size // num_attention_heads`。不能直接写 `config.head_dim or ...`，因为属性不存在时会先抛出 `AttributeError`。
+
+`arange(0, dim, 2)` 生成长度为 `dim/2` 的序列，第 i 个值是 `1/base^(2i/dim)`。低维频率高，高维频率低。
+
+不同版本的 transformers 字段名可能不同，例如旧版用 `config.rope_theta`；以读到的源码为准。
 
 **例 7.2** `dim = 4`、base = 10000，写出 `inv_freq`。
 
@@ -86,6 +90,8 @@ sin = emb.sin() * self.attention_scaling
 ```
 
 `position_ids` 形状 `(B, T)`，扩展后与 `inv_freq` 相乘，得到 `(B, T, dim/2)`。拼接两次得到 `(B, T, dim)`，与 head_dim 对齐。
+
+`attention_scaling` 默认是 1；使用 YaRN 等 RoPE 缩放方案时会调整它，用来补偿频率变化后的数值范围。
 
 ### 旋转
 
@@ -176,6 +182,14 @@ class LlamaMLP(nn.Module):
   :options="['减半维度', '把后半部分取负放前面', '排序', '转置']"
   :answer="1"
   explain="返回 cat((-x2, x1), dim=-1)。"
+/>
+
+<CodeRunner
+  title="手算 RMSNorm"
+  :height="200"
+  expected="[0.849 1.131]"
+  hint="先求均方，再除以均方根"
+  code="import numpy as np&#10;x = np.array([3.0, 4.0])&#10;variance = (x ** 2).mean()&#10;out = x / np.sqrt(variance)&#10;print(np.round(out, 3))"
 />
 
 ## 下一节

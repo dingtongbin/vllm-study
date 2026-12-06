@@ -10,17 +10,24 @@
 ## 8.1 LlamaAttention 的构造
 
 ```python
-self.head_dim = config.hidden_size // config.num_attention_heads
+self.head_dim = getattr(config, "head_dim", config.hidden_size // config.num_attention_heads)
 self.num_key_value_groups = config.num_attention_heads // config.num_key_value_heads
 self.scaling = self.head_dim ** -0.5
 
-self.q_proj = nn.Linear(hidden_size, num_attention_heads * head_dim, bias=False)
-self.k_proj = nn.Linear(hidden_size, num_key_value_heads * head_dim, bias=False)
-self.v_proj = nn.Linear(hidden_size, num_key_value_heads * head_dim, bias=False)
-self.o_proj = nn.Linear(num_attention_heads * head_dim, hidden_size, bias=False)
+hidden_size = config.hidden_size
+num_attention_heads = config.num_attention_heads
+num_key_value_heads = config.num_key_value_heads
+head_dim = self.head_dim
+
+self.q_proj = nn.Linear(hidden_size, num_attention_heads * head_dim, bias=config.attention_bias)
+self.k_proj = nn.Linear(hidden_size, num_key_value_heads * head_dim, bias=config.attention_bias)
+self.v_proj = nn.Linear(hidden_size, num_key_value_heads * head_dim, bias=config.attention_bias)
+self.o_proj = nn.Linear(num_attention_heads * head_dim, hidden_size, bias=config.attention_bias)
 ```
 
 关键点：`k_proj` 与 `v_proj` 的输出维度由 `num_key_value_heads` 决定，不是 `num_attention_heads`。这就是 GQA。
+
+LLaMA 默认 `attention_bias=False`，所以通常看不到偏置项。`self.scaling` 在构造时算好，前向时直接传给注意力接口。
 
 `num_key_value_groups = num_attention_heads // num_key_value_heads`，表示每个 KV 头被多少个查询头共享。
 
@@ -31,7 +38,7 @@ self.o_proj = nn.Linear(num_attention_heads * head_dim, hidden_size, bias=False)
 ```
 q_proj：32 × 128 = 4096
 k_proj：8 × 128 = 1024
-v_proj：8 × 1024
+v_proj：8 × 128 = 1024
 o_proj：输入 4096，输出 hidden
 ```
 
@@ -63,10 +70,13 @@ view + transpose     (B, h, T, d)
 k/v                  (B, g, T, d)
 apply_rotary         形状不变
 cache.update         序列维变为 past + T
-attention 输出       (B, h, T, d)
-transpose + reshape  (B, T, h * d)
+attention 内部输出   (B, h, T, d)
+attention 接口之后   (B, T, h, d)
+reshape              (B, T, h * d)
 o_proj               (B, T, H)
 ```
+
+`attention_interface` 内部已经做了 `transpose(1, 2)`，所以外面直接 `reshape`。如果自己实现注意力，不要漏掉这一步，否则会把头维和序列维混在一起。
 
 **例 8.2** 为什么 k/v 转置后头数是 `g` 而不是 `h`？
 
@@ -154,7 +164,7 @@ if labels is not None:
 
 `lm_head` 把隐藏状态映射到词表大小。`logits_to_keep` 用于推理时只计算最后一个 token 的 logits，避免对整个序列做词表投影。
 
-`_tied_weights_keys` 表示 `lm_head.weight` 与 `embed_tokens.weight` 共享。
+`_tied_weights_keys` 只声明「若开启权重共享，哪些键绑定到哪些键」，它本身不改变参数是否共享。LLaMA 默认 `tie_word_embeddings=False`，所以 `lm_head` 与 `embed_tokens` 是两份独立参数。
 
 **例 8.5** 序列长 100、词表 32000、hidden 4096，只算最后一个 token 能省多少？
 
@@ -200,6 +210,14 @@ if labels is not None:
   :options="['减少层数', '只计算部分 token 的 logits', '减少词表', '压缩权重']"
   :answer="1"
   explain="推理时只保留最后一个 token 的 logits，节省输出层计算。"
+/>
+
+<CodeRunner
+  title="验证 k_proj 的形状"
+  :height="200"
+  expected="(2, 8, 5, 128)"
+  hint="先 reshape 成 (B,T,g,d)，再转置成 (B,g,T,d)"
+  code="import numpy as np&#10;B, T, g, d = 2, 5, 8, 128&#10;k = np.zeros((B, T, g * d))&#10;print(k.reshape(B, T, g, d).transpose(0, 2, 1, 3).shape)"
 />
 
 ## 下一部分

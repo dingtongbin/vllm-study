@@ -49,7 +49,7 @@ print(Q.reshape(T, h, d).transpose(1, 0, 2).shape)   # (4, 5, 4)
 
 **性质 3.1** 多头注意力的参数量约为 `4D^2`。
 
-四个矩阵 `W_q`、`W_k`、`W_v`、`W_o`，每个 `D × D`。
+四个矩阵 `W_q`、`W_k`、`W_v`、`W_o`，每个 `D × D`。这不是 h 个独立的 `D × D` 矩阵，而是把一个大矩阵的输出维度切成 h 份。
 
 **例 3.3** `D = 4096` 时，注意力参数量是多少？
 
@@ -121,7 +121,7 @@ def multi_head_attention(X, Wq, Wk, Wv, Wo, h):
 
 </Quiz>
 
-<Quiz question="多头注意力的参数量约为多少？" :keywords="['4']">
+<Quiz question="多头注意力的参数量约为多少？" :any-keywords="['4d^2', '4d²']">
 
 约 `4D^2`。
 

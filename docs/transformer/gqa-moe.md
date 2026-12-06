@@ -13,7 +13,7 @@
 |---|---|---|---|
 | MHA | 等于查询头数 | 最大 | GPT-3 |
 | MQA | 1 | 最小 | PaLM |
-| GQA | 介于两者之间 | 中等 | LLaMA 2/3、Qwen |
+| GQA | 介于两者之间 | 中等 | LLaMA-2 70B、LLaMA-3、Qwen |
 | MLA | 压缩为低秩潜变量 | 很小 | DeepSeek |
 
 **定义 6.1** GQA 中查询头数为 `h`，KV 头数为 `g`，且 `g < h`。每 `h/g` 个查询头共享一组 KV。
@@ -123,10 +123,14 @@ def moe_forward(x, experts, gate, top_k=2):
     out = np.zeros_like(x)
     for t in range(x.shape[0]):
         idx = np.argsort(-probs[t])[:top_k]
-        for i in idx:
-            out[t] += probs[t, i] * experts[i](x[t:t+1])[0]
+        w = probs[t, idx]
+        w = w / w.sum()
+        for i, wi in zip(idx, w):
+            out[t] += wi * experts[i](x[t:t+1])[0]
     return out
 ```
+
+这里对选中的 top-k 权重重新归一化，使权重和为 1。有些实现不归一化，直接使用原始 softmax 概率；读代码时要确认属于哪一种。
 
 ## 常见错误
 
