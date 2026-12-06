@@ -55,6 +55,7 @@ print(x.max(axis=-1, keepdims=True).shape)  # (4, 1)
 **例 5.5** 从每一行减去该行最大值。
 
 ```python
+x = np.random.randn(4, 7)
 row_max = x.max(axis=-1, keepdims=True)   # (4, 1)
 y = x - row_max                            # (4, 7)
 ```
@@ -114,6 +115,25 @@ v = np.arange(7)
 print((x + v).shape)       # (4, 7)
 ```
 
+## 5.8 读广播报错
+
+形状不匹配时，NumPy 的报错会直接写出两个形状：
+
+```
+ValueError: operands could not be broadcast together with shapes (4,7) (4,)
+```
+
+读法是：从右向左对齐，`7` 与 `4` 不相等，也没有 `1`，所以失败。
+
+如果本意是每行减去一个长度为 4 的向量，应该先把 `(4,)` 变成 `(4, 1)`：
+
+```python
+v = np.arange(4)
+print((x - v[:, None]).shape)   # (4, 7)
+```
+
+`v[:, None]` 在末尾加一个长度为 1 的维度，形状从 `(4,)` 变为 `(4, 1)`，再与 `(4, 7)` 广播。`v.reshape(4, 1)` 效果相同，但 `[:, None]` 更短，也更明确地表示「加一维」。
+
 ## 常见错误
 
 - 把 `(4, 7)` 减 `(4,)`，以为按行广播。
@@ -145,6 +165,12 @@ print((x + v).shape)       # (4, 7)
 <Quiz question="(2, 3, 4) 与 (4,) 能广播吗？结果形状是什么？" :keywords="['(2,3,4)']">
 
 右对齐 4 与 4 相等，可以广播，结果 `(2, 3, 4)`。
+
+</Quiz>
+
+<Quiz question="要让 (4, 7) 减去 (4,) 按行进行，应把 (4,) 改成什么形状？">
+
+改成 `(4, 1)`，例如用 `v[:, None]` 或 `v.reshape(4, 1)`。
 
 </Quiz>
 

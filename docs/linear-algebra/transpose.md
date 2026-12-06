@@ -42,7 +42,10 @@ print(x.T.shape)      # (4, 3, 2)
 
 ```python
 print(x.transpose(0, 2, 1).shape)   # (2, 4, 3)
+print(x.swapaxes(1, 2).shape)       # (2, 4, 3)
 ```
+
+只交换两维时，`swapaxes` 比写完整的 `transpose` 参数更清楚。
 
 **例 4.2** 把 `(B, T, H, D)` 变成 `(B, H, T, D)`。
 
