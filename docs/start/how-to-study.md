@@ -187,7 +187,7 @@ TTFT 是首 token 延迟，TPOT 是第一个 token 之后平均每 token 的耗�
 数字例子：7B，L=32，H_kv=32，d_head=128，b=2，S=4096，B=1，得 2.15 GB
 适用条件：自回归 decode，历史 K/V 不随未来 token 改变
 常见错误：用查询头数代替 KV 头数，忘记乘 2
-代码位置：docs/inference/kv-cache.md
+代码位置：docs/vllm/paged-attention.md
 ```
 
 笔记不要抄整段正文。只写自己需要重新推导的部分，以及当时卡住的地方。

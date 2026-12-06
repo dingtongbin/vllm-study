@@ -3,12 +3,12 @@ layout: home
 
 hero:
   name: vLLM 推理引擎学习
-  text: 从基础数学到推理系统
+  text: 从基础数学到 vLLM 与 vllm-ascend
   tagline: 一套按依赖顺序编排的中文课程
   actions:
     - theme: brand
       text: 开始学习
-      link: /basics/
+      link: /basics/numbers
 ---
 
 ## 课程目录
@@ -22,11 +22,11 @@ hero:
 3. [Transformer](/transformer/embedding)  
    Embedding、自注意力、多头注意力、位置编码、前馈网络、GQA 与 MoE。
 
-4. [推理系统](/inference/prefill-decode)  
-   自回归生成、prefill 与 decode、KV cache、PagedAttention、连续批处理、采样、性能模型。
+4. [vLLM](/vllm/architecture)  
+   架构与执行流程、调度器、PagedAttention、块池、Git、GitHub、团队协作。
 
-5. [vLLM](/vllm/architecture)  
-   架构与执行流程、Git、GitHub、团队协作。
+5. [测试与生产](/testing/metrics)  
+   指标、基准测试、正确性、部署、生产运行。
 
 6. [vLLM Ascend](/vllm-ascend/overview)  
    Platform 插件、Attention 后端、自定义算子、量化、项目规范、测试与 CI、提交 PR。

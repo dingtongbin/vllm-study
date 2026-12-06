@@ -3,7 +3,7 @@ import { defineConfig } from 'vitepress'
 export default defineConfig({
   lang: 'zh-CN',
   title: 'vLLM 推理引擎学习',
-  description: '从基础数学到推理系统的中文课程',
+  description: '从基础数学到 vLLM 与 vllm-ascend 的中文课程',
   base: '/vllm-study/',
   cleanUrls: true,
   lastUpdated: false,
@@ -21,8 +21,8 @@ export default defineConfig({
       { text: '基础数学', link: '/basics/numbers' },
       { text: '线性代数', link: '/linear-algebra/tensors' },
       { text: 'Transformer', link: '/transformer/embedding' },
-      { text: '推理系统', link: '/inference/prefill-decode' },
       { text: 'vLLM', link: '/vllm/architecture' },
+      { text: '测试与生产', link: '/testing/metrics' },
       { text: 'vLLM Ascend', link: '/vllm-ascend/overview' },
     ],
     sidebar: {
@@ -79,14 +79,15 @@ export default defineConfig({
           ],
         },
       ],
-      '/inference/': [
+      '/testing/': [
         {
-          text: '推理系统',
+          text: '测试与生产',
           items: [
-            { text: '1. 自回归、Prefill 与 Decode', link: '/inference/prefill-decode' },
-            { text: '2. KV Cache 与 PagedAttention', link: '/inference/kv-cache' },
-            { text: '3. 采样策略', link: '/inference/sampling' },
-            { text: '4. 性能模型', link: '/inference/roofline' },
+            { text: '1. 指标', link: '/testing/metrics' },
+            { text: '2. 基准测试', link: '/testing/benchmark' },
+            { text: '3. 正确性', link: '/testing/correctness' },
+            { text: '4. 部署', link: '/testing/deployment' },
+            { text: '5. 生产运行', link: '/testing/production' },
           ],
         },
       ],

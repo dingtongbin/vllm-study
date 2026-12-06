@@ -204,4 +204,4 @@ if labels is not None:
 
 ## 下一部分
 
-→ [推理系统](/inference/prefill-decode)
+→ [vLLM](/vllm/architecture)
