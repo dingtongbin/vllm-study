@@ -1,0 +1,17 @@
+node_modules/
+docs/.vitepress/dist/
+docs/.vitepress/cache/
+__pycache__/
+*.pyc
+*.log
+.env
+.DS_Store
+
+# 本地工具与代理配置，不跟踪
+.opencode/
+AGENTS.md
+agents.md
+.claude/
+.cursor/
+.idea/
+.vscode/

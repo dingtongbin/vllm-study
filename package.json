@@ -1,0 +1,23 @@
+{
+  "name": "vllm-study",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "vLLM 推理引擎学习站：从基础数学到 vLLM / vllm-ascend 推理优化",
+  "scripts": {
+    "dev": "vitepress dev docs",
+    "clean": "node scripts/clean.mjs",
+    "build": "node scripts/clean.mjs && vitepress build docs",
+    "preview": "vitepress preview docs"
+  },
+  "devDependencies": {
+    "@codemirror/lang-python": "^6.2.1",
+    "@codemirror/lint": "^6.9.8",
+    "@codemirror/state": "^6.5.2",
+    "@codemirror/theme-one-dark": "^6.1.2",
+    "@codemirror/view": "^6.38.6",
+    "codemirror": "^6.0.2",
+    "vitepress": "^1.6.4",
+    "vue": "^3.5.47"
+  }
+}
