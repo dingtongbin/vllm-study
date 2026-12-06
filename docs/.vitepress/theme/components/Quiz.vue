@@ -6,6 +6,8 @@ const props = defineProps<{
   question: string
   /** 需要全部出现的关键词，用于自动判断 */
   keywords?: string[]
+  /** 出现任意一个即可的关键词，用于有多种正确写法的答案 */
+  anyKeywords?: string[]
   /** 精确答案，用于自动判断 */
   answerKey?: string
 }>()
@@ -17,7 +19,10 @@ const correct = ref<boolean | null>(null)
 const dialog = ref<null | 'empty' | 'wrong' | 'confirm'>(null)
 
 const hasCheck = computed(
-  () => (props.keywords && props.keywords.length > 0) || !!props.answerKey
+  () =>
+    (props.keywords && props.keywords.length > 0) ||
+    (props.anyKeywords && props.anyKeywords.length > 0) ||
+    !!props.answerKey
 )
 
 function normalize(s: string) {
@@ -38,7 +43,10 @@ function submit() {
   if (!text.value.trim()) return
   submitted.value = true
 
-  if (props.keywords && props.keywords.length) {
+  if (props.anyKeywords && props.anyKeywords.length) {
+    const n = normalize(text.value)
+    correct.value = props.anyKeywords.some((k) => n.includes(normalize(k)))
+  } else if (props.keywords && props.keywords.length) {
     const n = normalize(text.value)
     correct.value = props.keywords.every((k) => n.includes(normalize(k)))
   } else if (props.answerKey) {

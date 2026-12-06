@@ -20,7 +20,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
 EXEMPT = {DOCS / "index.md"}
-CONTENT_DIRS = {"basics", "linear-algebra", "transformer", "inference", "vllm", "vllm-ascend"}
+CONTENT_DIRS = {"basics", "linear-algebra", "transformer", "testing", "vllm", "vllm-ascend"}
 
 BANNED = [
     "一句话总结",
